@@ -63,5 +63,5 @@ class Template extends JS_CG_2D_API {
 }
 
 window.addEventListener("load", () => {
-  new Template("Exercício 1", "meuCanvas", 800, 600);
+  new Template("Exercício001", "meuCanvas", 800, 600);
 });
