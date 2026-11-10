@@ -231,6 +231,8 @@ class Template extends JS_CG_2D_API {
   desenhar() {
     if (this.tela === "menu") {
       this.desenharMenu();
+    } else if (this.tela === "jogo") {
+      this.desenharFase();
     }
   }
 
@@ -264,10 +266,8 @@ class Template extends JS_CG_2D_API {
   }
 
   desenharFase() {
-    this.limparTela("#87CEEB");
-
-    // Desenha as plataformas
-    this.preenchimento("#654321");
+    this.limparTela("#FEB854");
+    this.preenchimento("#996B07");
 
     for (let p of this.plataformas) {
       this.retangulo(p.x, p.y, p.largura, p.altura, Estilo.PREENCHIDO);
