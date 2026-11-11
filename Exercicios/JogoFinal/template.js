@@ -5,7 +5,7 @@ class Template extends JS_CG_2D_API {
     this.faseAtual = 1;
     this.vidas = 3;
     this.fasesConcluidas = [];
-    this.velocidadeHorizontal = 300;
+    this.velocidadeHorizontal = 250;
     this.teclas = {};
     this.anim_correndo_d = this.carregarFrames("correndo_d", 5);
     this.anim_correndo_e = this.carregarFrames("correndo_e", 5);
@@ -22,12 +22,12 @@ class Template extends JS_CG_2D_API {
     this.plataformaDesaparece = null;
     if (numero === 1) {
       this.plataformas.push(
-        new Retangulo2D(0, 500, 900, 300),
+        new Retangulo2D(0, 500, 750, 300),
         new Retangulo2D(950, 500, 250, 300),
         new Retangulo2D(0, 0, 70, 500),
         new Retangulo2D(1130, 0, 70, 500),
         new Retangulo2D(70, 0, 1130, 300),
-        new Retangulo2D(900, 500, 50, 300),
+        new Retangulo2D(750, 500, 200, 300),
       );
       this.porta = new Retangulo2D(1010, 420, 60, 80);
       this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
@@ -41,8 +41,8 @@ class Template extends JS_CG_2D_API {
         new Retangulo2D(70, 0, 1130, 300),
         new Retangulo2D(900, 500, 50, 300),
       );
-      this.porta = new Retangulo2D(110, 420, 60, 80);
-      this.bordaPorta = new Retangulo2D(110, 420, 60, 80);
+      this.porta = new Retangulo2D(300, 420, 60, 80);
+      this.bordaPorta = new Retangulo2D(300, 420, 60, 80);
       this.plataformaDesaparece = this.plataformas[5];
     } else if (numero === 3) {
       this.plataformas.push();
@@ -270,7 +270,6 @@ class Template extends JS_CG_2D_API {
     this.preenchimento("#FFFFFF");
     if (this.vitoria) {
       this.texto("FASE CONCLUIDA!", 430, 300, 40, "bold");
-
       if (this.faseAtual < 10) {
         this.texto("Pressione ENTER para proxima fase", 450, 380, 22, "normal");
       } else {
@@ -281,7 +280,6 @@ class Template extends JS_CG_2D_API {
           25,
           "bold",
         );
-
         this.texto(
           "Pressione ENTER para voltar ao menu",
           450,
@@ -292,9 +290,7 @@ class Template extends JS_CG_2D_API {
       }
     } else {
       this.texto("VOCE PERDEU!", 430, 280, 40, "bold");
-
       this.texto("Vidas restantes: " + this.vidas, 490, 350, 25, "normal");
-
       if (this.vidas > 0) {
         this.texto(
           "Pressione ENTER para tentar novamente",
@@ -303,16 +299,13 @@ class Template extends JS_CG_2D_API {
           22,
           "normal",
         );
-
         this.texto("Pressione R para reiniciar a fase", 450, 470, 20, "normal");
       } else {
-        this.texto("VOCE PERDEU TODAS AS VIDAS!", 410, 420, 25, "bold");
-
-        this.texto("Todo o progresso sera reiniciado.", 400, 470, 20, "normal");
-
+        this.texto("VOCE PERDEU TODAS AS VIDAS!", 400, 420, 25, "bold");
+        this.texto("Todo o progresso sera reiniciado.", 460, 470, 20, "normal");
         this.texto(
           "Pressione ENTER para comecar novamente",
-          400,
+          430,
           530,
           20,
           "normal",
