@@ -13,6 +13,16 @@ class Template extends JS_CG_2D_API {
     this.anim_parado_e = this.carregarFrames("parado_e", 5);
     this.anim_pular_d = this.carregarFrames("pular_d", 5);
     this.anim_pular_e = this.carregarFrames("pular_e", 5);
+    EfeitosSonoros.carregarSom("sumirPlataforma", "sons/sumirPlataforma.mp3");
+    EfeitosSonoros.carregarSom("Renascer", "sons/Renascer.mp3");
+    EfeitosSonoros.carregarSom("pulo", "sons/pulo.mp3");
+    EfeitosSonoros.carregarSom("morreu", "sons/morreu.mp3");
+    EfeitosSonoros.carregarSom("Ganhou", "sons/Ganhou.mp3");
+    EfeitosSonoros.volumeSom("sumirPlataforma", 0.5);
+    EfeitosSonoros.volumeSom("Renascer", 0.5);
+    EfeitosSonoros.volumeSom("pulo", 0.5);
+    EfeitosSonoros.volumeSom("morreu", 0.5);
+    EfeitosSonoros.volumeSom("Ganhou", 0.5);
     this.configurarFase(1);
   }
 
@@ -73,6 +83,7 @@ class Template extends JS_CG_2D_API {
     this.teclas = {};
     this.vitoria = false;
     this.derrota = false;
+    EfeitosSonoros.tocarSom("Renascer");
   }
 
   iniciarFase(numero) {
@@ -101,7 +112,8 @@ class Template extends JS_CG_2D_API {
       }
     } else if (this.tela === "jogo") {
       if (e.key === "ArrowUp" || e.key === " ") {
-        this.personagem.pular();
+        this.jogador.pular();
+        EfeitosSonoros.tocarSom("pulo");
       }
 
       if (e.key === "Escape") {
@@ -132,8 +144,15 @@ class Template extends JS_CG_2D_API {
           }
         }
       }
-      if (e.key.toLowerCase() === "r") {
-        this.iniciarFase(this.faseAtual);
+      if (e.key === "Escape") {
+        if (this.derrota && this.vidas <= 0) {
+          this.vidas = 3;
+          this.fasesConcluidas = [];
+          this.faseSelecionada = 1;
+        }
+
+        this.tela = "menu";
+        this.teclas = {};
       }
     }
   }
@@ -180,6 +199,7 @@ class Template extends JS_CG_2D_API {
       if (this.jogador.getX() > this.plataformaDesaparece.x) {
         this.plataformas.splice(5, 1);
         this.plataformaDesaparece = null;
+        EfeitosSonoros.tocarSom("sumirPlataforma");
       }
     }
 
@@ -190,12 +210,14 @@ class Template extends JS_CG_2D_API {
       this.jogador.getY() <= this.porta.y + this.porta.altura
     ) {
       this.vitoria = true;
+      EfeitosSonoros.tocarSom("Ganhou");
       this.tela = "resultado";
       this.fasesConcluidas.push(this.faseAtual);
     }
 
     if (this.jogador.getY() > 800) {
       this.derrota = true;
+      EfeitosSonoros.tocarSom("morreu");
       this.vidas--;
       this.tela = "resultado";
     }
@@ -288,6 +310,7 @@ class Template extends JS_CG_2D_API {
           "normal",
         );
       }
+      this.texto("Pressione ESC para voltar ao menu", 470, 460, 20, "normal");
     } else {
       this.texto("VOCE PERDEU!", 430, 280, 40, "bold");
       this.texto("Vidas restantes: " + this.vidas, 490, 350, 25, "normal");
@@ -299,7 +322,6 @@ class Template extends JS_CG_2D_API {
           22,
           "normal",
         );
-        this.texto("Pressione R para reiniciar a fase", 450, 470, 20, "normal");
       } else {
         this.texto("VOCE PERDEU TODAS AS VIDAS!", 400, 420, 25, "bold");
         this.texto("Todo o progresso sera reiniciado.", 460, 470, 20, "normal");
@@ -311,6 +333,7 @@ class Template extends JS_CG_2D_API {
           "normal",
         );
       }
+      this.texto("Pressione ESC para voltar ao menu", 450, 570, 20, "normal");
     }
   }
 }
