@@ -5,7 +5,7 @@ class Template extends JS_CG_2D_API {
     this.faseAtual = 1;
     this.vidas = 3;
     this.fasesConcluidas = [];
-    this.velocidadeHorizontal = 250;
+    this.velocidadeHorizontal = 285;
     this.teclas = {};
     this.anim_correndo_d = this.carregarFrames("correndo_d", 5);
     this.anim_correndo_e = this.carregarFrames("correndo_e", 5);
@@ -30,6 +30,8 @@ class Template extends JS_CG_2D_API {
     this.faseAtual = numero;
     this.plataformas = [];
     this.plataformaDesaparece = null;
+    this.indicePlataformaDesaparece = null;
+    this.plataformaAnda = null;
     if (numero === 1) {
       this.plataformas.push(
         new Retangulo2D(0, 500, 750, 300),
@@ -42,18 +44,22 @@ class Template extends JS_CG_2D_API {
       this.porta = new Retangulo2D(1010, 420, 60, 80);
       this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
       this.plataformaDesaparece = this.plataformas[5];
+      this.indicePlataformaDesaparece = 5;
     } else if (numero === 2) {
       this.plataformas.push(
-        new Retangulo2D(0, 500, 900, 300),
+        new Retangulo2D(0, 500, 140, 300),
+        new Retangulo2D(240, 500, 710, 300),
         new Retangulo2D(950, 500, 250, 300),
         new Retangulo2D(0, 0, 70, 500),
         new Retangulo2D(1130, 0, 70, 500),
         new Retangulo2D(70, 0, 1130, 300),
-        new Retangulo2D(900, 500, 50, 300),
+        new Retangulo2D(140, 500, 100, 300),
       );
-      this.porta = new Retangulo2D(300, 420, 60, 80);
-      this.bordaPorta = new Retangulo2D(300, 420, 60, 80);
-      this.plataformaDesaparece = this.plataformas[5];
+      this.porta = new Retangulo2D(1010, 420, 60, 80);
+      this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
+      this.plataformaDesaparece = this.plataformas[6];
+      this.indicePlataformaDesaparece = 6;
+      this.plataformaAnda = this.plataformas[1];
     } else if (numero === 3) {
       this.plataformas.push();
     } else if (numero === 4) {
@@ -76,7 +82,7 @@ class Template extends JS_CG_2D_API {
 
   reiniciarJogo() {
     this.jogador = new Personagem(100, 440, 40, 60, this.plataformas);
-    this.jogador.setForcaPulo(-12);
+    this.jogador.setForcaPulo(-11);
     this.perso = new Sprite(100, 440, 48, 60);
     this.direcao = "d";
     this.perso.setAnimacao(this.anim_parado_d);
@@ -177,6 +183,12 @@ class Template extends JS_CG_2D_API {
       this.jogador.pular();
     }
     this.jogador.atualizar();
+    if (this.plataformaAnda && this.jogador.noChao) {
+      if (this.jogador.getX() > this.plataformaAnda.x - 100) {
+        this.plataformaAnda.largura -= 9;
+        this.plataformaAnda.x += 9;
+      }
+    }
     this.perso.px = this.jogador.getX() - 4;
     this.perso.py = this.jogador.getY();
     if (!this.jogador.noChao) {
@@ -197,14 +209,14 @@ class Template extends JS_CG_2D_API {
 
     if (this.plataformaDesaparece) {
       if (this.jogador.getX() > this.plataformaDesaparece.x) {
-        this.plataformas.splice(5, 1);
+        this.plataformas.splice(this.indicePlataformaDesaparece, 1);
         this.plataformaDesaparece = null;
         EfeitosSonoros.tocarSom("sumirPlataforma");
       }
     }
 
     if (
-      this.jogador.getX() + 40 >= this.porta.x &&
+      this.jogador.getX() + 10 >= this.porta.x &&
       this.jogador.getX() <= this.porta.x + this.porta.largura &&
       this.jogador.getY() + 60 >= this.porta.y &&
       this.jogador.getY() <= this.porta.y + this.porta.altura
