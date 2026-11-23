@@ -83,7 +83,14 @@ class Template extends JS_CG_2D_API {
       this.indicePlataformaDesaparece = 5;
       this.bola = new Retangulo2D(850, 100, 50, 50);
     } else if (numero === 4) {
-      this.plataformas.push();
+      this.plataformas.push(
+        new Retangulo2D(0, 500, 1200, 300),
+        new Retangulo2D(0, 0, 70, 500),
+        new Retangulo2D(1130, 0, 70, 500),
+        new Retangulo2D(70, 0, 1130, 300),
+      );
+      this.porta = new Retangulo2D(400, 420, 60, 80);
+      this.bordaPorta = new Retangulo2D(400, 420, 60, 80); 
     } else if (numero === 5) {
       this.plataformas.push();
     } else if (numero === 6) {
@@ -256,8 +263,7 @@ class Template extends JS_CG_2D_API {
           this.velocidadeBolaY = 0;
           this.bolaNoChao = true;
         }
-      }
-      else {
+      } else {
         this.bola.x -= this.velocidadeBolaX * dt;
         if (this.bola.x + 50 <= 700) {
           this.bolaNoChao = false;
