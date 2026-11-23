@@ -32,6 +32,8 @@ class Template extends JS_CG_2D_API {
     this.plataformaDesaparece = null;
     this.indicePlataformaDesaparece = null;
     this.plataformaAnda = null;
+    this.tempoPlataforma = 0;
+    this.plataformaAtivada = false;
     if (numero === 1) {
       this.plataformas.push(
         new Retangulo2D(0, 500, 750, 300),
@@ -48,7 +50,8 @@ class Template extends JS_CG_2D_API {
     } else if (numero === 2) {
       this.plataformas.push(
         new Retangulo2D(0, 500, 140, 300),
-        new Retangulo2D(240, 500, 710, 300),
+        new Retangulo2D(240, 500, 100, 300),
+        new Retangulo2D(340, 500, 710, 300),
         new Retangulo2D(950, 500, 250, 300),
         new Retangulo2D(0, 0, 70, 500),
         new Retangulo2D(1130, 0, 70, 500),
@@ -57,9 +60,9 @@ class Template extends JS_CG_2D_API {
       );
       this.porta = new Retangulo2D(1010, 420, 60, 80);
       this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
-      this.plataformaDesaparece = this.plataformas[6];
-      this.indicePlataformaDesaparece = 6;
-      this.plataformaAnda = this.plataformas[1];
+      this.plataformaDesaparece = this.plataformas[7];
+      this.indicePlataformaDesaparece = 7;
+      this.plataformaAnda = this.plataformas[2];
     } else if (numero === 3) {
       this.plataformas.push();
     } else if (numero === 4) {
@@ -183,10 +186,19 @@ class Template extends JS_CG_2D_API {
       this.jogador.pular();
     }
     this.jogador.atualizar();
-    if (this.plataformaAnda && this.jogador.noChao) {
-      if (this.jogador.getX() > this.plataformaAnda.x - 100) {
-        this.plataformaAnda.largura -= 9;
-        this.plataformaAnda.x += 9;
+    if (this.plataformaAnda && !this.plataformaAtivada) {
+      if (this.jogador.getX() > this.plataformaAnda.x - 50) {
+        this.plataformaAtivada = true;
+      }
+    }
+
+    if (this.plataformaAtivada) {
+      this.tempoPlataforma += dt;
+
+      if (this.tempoPlataforma >= 0.03) {
+        this.plataformaAnda.largura -= 5;
+        this.plataformaAnda.x += 5;
+        this.tempoPlataforma = 0;
       }
     }
     this.perso.px = this.jogador.getX() - 4;
