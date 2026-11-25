@@ -39,6 +39,13 @@ class Template extends JS_CG_2D_API {
     this.bolaNoChao = false;
     this.velocidadeBolaX = 150;
     this.velocidadeBolaY = 0;
+    this.etapaFase4 = 0;
+    this.espinhosChaoAtivos = false;
+    this.torreAtiva = false;
+    this.torreAltura = 0;
+    this.velocidadeTorre = 800;
+    this.torreCrescendo = true;
+    this.tempoTorre = 0;
     if (numero === 1) {
       this.plataformas.push(
         new Retangulo2D(0, 500, 750, 300),
@@ -90,7 +97,7 @@ class Template extends JS_CG_2D_API {
         new Retangulo2D(70, 0, 1130, 300),
       );
       this.porta = new Retangulo2D(400, 420, 60, 80);
-      this.bordaPorta = new Retangulo2D(400, 420, 60, 80); 
+      this.bordaPorta = new Retangulo2D(400, 420, 60, 80);
     } else if (numero === 5) {
       this.plataformas.push();
     } else if (numero === 6) {
@@ -210,6 +217,67 @@ class Template extends JS_CG_2D_API {
       this.jogador.pular();
     }
     this.jogador.atualizar();
+    if (this.faseAtual === 4) {
+      let x = this.jogador.getX();
+      let y = this.jogador.getY();
+      if (this.etapaFase4 === 0 && x > 350) {
+        this.porta.x = 1010;
+        this.bordaPorta.x = 1010;
+        this.etapaFase4 = 1;
+      }
+      if (this.etapaFase4 === 1 && x > 430) {
+        this.espinhosChaoAtivos = true;
+        this.etapaFase4 = 2;
+      }
+      if (this.etapaFase4 === 2 && x > 840) {
+        this.torreAtiva = true;
+        this.torreCrescendo = true;
+        this.etapaFase4 = 3;
+      }
+      if (this.torreAtiva) {
+        if (this.torreCrescendo) {
+          this.torreAltura += this.velocidadeTorre * dt;
+
+          if (this.torreAltura >= 200) {
+            this.torreAltura = 200;
+            this.torreCrescendo = false;
+            this.tempoTorre = 0;
+          }
+        } else {
+          this.tempoTorre += dt;
+
+          if (this.tempoTorre >= 1) {
+            this.torreAltura -= this.velocidadeTorre * dt;
+
+            if (this.torreAltura <= 0) {
+              this.torreAltura = 0;
+              this.torreAtiva = false;
+            }
+          }
+        }
+      }
+      if (this.espinhosChaoAtivos && x + 40 > 500 && x < 560 && y + 60 > 480) {
+        this.derrota = true;
+        this.vidas--;
+        EfeitosSonoros.tocarSom("morreu");
+        this.tela = "resultado";
+        return;
+      }
+      if (
+        this.torreAtiva &&
+        this.torreAltura > 0 &&
+        x + 40 > 900 &&
+        x < 940 &&
+        y + 60 > 300 &&
+        y < 320 + this.torreAltura
+      ) {
+        this.derrota = true;
+        this.vidas--;
+        EfeitosSonoros.tocarSom("morreu");
+        this.tela = "resultado";
+        return;
+      }
+    }
     if (this.plataformaAnda && !this.plataformaAtivada) {
       if (this.jogador.getX() > this.plataformaAnda.x - 50) {
         this.plataformaAtivada = true;
@@ -353,6 +421,33 @@ class Template extends JS_CG_2D_API {
     this.preenchimento("#996B07");
     for (let p of this.plataformas) {
       this.retangulo(p.x, p.y, p.largura, p.altura, Estilo.PREENCHIDO);
+    }
+    if (this.faseAtual === 4) {
+      if (this.espinhosChaoAtivos) {
+        this.preenchimento("#555555");
+
+        for (let x = 500; x <= 540; x += 20) {
+          this.triangulo(x, 500, x + 10, 480, x + 20, 500, Estilo.PREENCHIDO);
+        }
+      }
+
+      if (this.torreAtiva && this.torreAltura > 0) {
+        this.preenchimento("#555555");
+        let alturaEspinhos = Math.min(20, this.torreAltura);
+        let alturaCorpo = this.torreAltura - alturaEspinhos;
+        this.retangulo(900, 300, 40, alturaCorpo, Estilo.PREENCHIDO);
+        for (let x = 900; x < 940; x += 20) {
+          this.triangulo(
+            x,
+            300 + alturaCorpo,
+            x + 10,
+            300 + this.torreAltura,
+            x + 20,
+            300 + alturaCorpo,
+            Estilo.PREENCHIDO,
+          );
+        }
+      }
     }
     if (this.faseAtual === 3 && this.bolaAtiva) {
       this.preenchimento("#bd0202");
