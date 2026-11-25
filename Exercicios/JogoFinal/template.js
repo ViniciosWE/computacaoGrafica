@@ -46,6 +46,9 @@ class Template extends JS_CG_2D_API {
     this.velocidadeTorre = 800;
     this.torreCrescendo = true;
     this.tempoTorre = 0;
+    this.controlesInvertidosFase5 = false;
+    this.primeiraInversaoFase5 = false;
+    this.segundaInversaoFase5 = false;
     if (numero === 1) {
       this.plataformas.push(
         new Retangulo2D(0, 500, 750, 300),
@@ -99,17 +102,64 @@ class Template extends JS_CG_2D_API {
       this.porta = new Retangulo2D(400, 420, 60, 80);
       this.bordaPorta = new Retangulo2D(400, 420, 60, 80);
     } else if (numero === 5) {
-      this.plataformas.push();
+      this.plataformas.push(
+        new Retangulo2D(0, 500, 500, 300),
+        new Retangulo2D(600, 500, 220, 300),
+        new Retangulo2D(900, 500, 400, 300),
+        new Retangulo2D(0, 0, 70, 500),
+        new Retangulo2D(1130, 0, 70, 500),
+        new Retangulo2D(70, 0, 1130, 300),
+        new Retangulo2D(820, 500, 80, 300),
+      );
+      this.porta = new Retangulo2D(1010, 420, 60, 80);
+      this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
+      this.plataformaDesaparece = this.plataformas[6];
+      this.indicePlataformaDesaparece = 6;
     } else if (numero === 6) {
-      this.plataformas.push();
+      this.plataformas.push(
+        new Retangulo2D(0, 500, 1200, 300),
+        new Retangulo2D(0, 0, 70, 500),
+        new Retangulo2D(1130, 0, 70, 500),
+        new Retangulo2D(70, 0, 1130, 300),
+      );
+      this.porta = new Retangulo2D(1010, 420, 60, 80);
+      this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
     } else if (numero === 7) {
-      this.plataformas.push();
+      this.plataformas.push(
+        new Retangulo2D(0, 500, 1200, 300),
+        new Retangulo2D(0, 0, 70, 500),
+        new Retangulo2D(1130, 0, 70, 500),
+        new Retangulo2D(70, 0, 1130, 300),
+      );
+      this.porta = new Retangulo2D(1010, 420, 60, 80);
+      this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
     } else if (numero === 8) {
-      this.plataformas.push();
+      this.plataformas.push(
+        new Retangulo2D(0, 500, 1200, 300),
+        new Retangulo2D(0, 0, 70, 500),
+        new Retangulo2D(1130, 0, 70, 500),
+        new Retangulo2D(70, 0, 1130, 300),
+      );
+      this.porta = new Retangulo2D(1010, 420, 60, 80);
+      this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
     } else if (numero === 9) {
-      this.plataformas.push();
+      this.plataformas.push(
+        new Retangulo2D(0, 500, 1200, 300),
+        new Retangulo2D(0, 0, 70, 500),
+        new Retangulo2D(1130, 0, 70, 500),
+        new Retangulo2D(70, 0, 1130, 300),
+      );
+      this.porta = new Retangulo2D(1010, 420, 60, 80);
+      this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
     } else if (numero === 10) {
-      this.plataformas.push();
+      this.plataformas.push(
+        new Retangulo2D(0, 500, 1200, 300),
+        new Retangulo2D(0, 0, 70, 500),
+        new Retangulo2D(1130, 0, 70, 500),
+        new Retangulo2D(70, 0, 1130, 300),
+      );
+      this.porta = new Retangulo2D(1010, 420, 60, 80);
+      this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
     }
     this.reiniciarJogo();
   }
@@ -205,11 +255,38 @@ class Template extends JS_CG_2D_API {
       return;
     }
     const passo = this.velocidadeHorizontal * dt;
-    if (this.teclas["ArrowLeft"]) {
+
+    let esquerda = this.teclas["ArrowLeft"];
+    let direita = this.teclas["ArrowRight"];
+
+    if (this.faseAtual === 5) {
+      let x = this.jogador.getX();
+
+      if (x > 400 && !this.primeiraInversaoFase5) {
+        this.controlesInvertidosFase5 = true;
+        this.primeiraInversaoFase5 = true;
+      }
+      if (x > 650 && this.primeiraInversaoFase5 && !this.segundaInversaoFase5) {
+        this.controlesInvertidosFase5 = false;
+      }
+      if (x > 930 && !this.segundaInversaoFase5) {
+        this.controlesInvertidosFase5 = true;
+        this.segundaInversaoFase5 = true;
+      }
+
+      if (this.controlesInvertidosFase5) {
+        let auxiliar = esquerda;
+        esquerda = direita;
+        direita = auxiliar;
+      }
+    }
+
+    if (esquerda) {
       this.jogador.x -= passo;
       this.direcao = "e";
     }
-    if (this.teclas["ArrowRight"]) {
+
+    if (direita) {
       this.jogador.x += passo;
       this.direcao = "d";
     }
@@ -301,9 +378,9 @@ class Template extends JS_CG_2D_API {
       } else {
         this.perso.setAnimacao(this.anim_pular_e);
       }
-    } else if (this.teclas["ArrowRight"]) {
+    } else if (direita) {
       this.perso.setAnimacao(this.anim_correndo_d);
-    } else if (this.teclas["ArrowLeft"]) {
+    } else if (esquerda) {
       this.perso.setAnimacao(this.anim_correndo_e);
     } else if (this.direcao === "d") {
       this.perso.setAnimacao(this.anim_parado_d);
