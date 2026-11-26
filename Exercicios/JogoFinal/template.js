@@ -49,6 +49,16 @@ class Template extends JS_CG_2D_API {
     this.controlesInvertidosFase5 = false;
     this.primeiraInversaoFase5 = false;
     this.segundaInversaoFase5 = false;
+    this.moeda = null;
+    this.moedaColetada = false;
+    this.barreiraFase7 = null;
+    this.barreiraFase7Ativa = false;
+    this.tempoBarreiraFase7 = 0;
+    this.barreiraFase7JaApareceu = false;
+    this.barreiraFase7B = null;
+    this.barreiraFase7BAtiva = false;
+    this.tempoBarreiraFase7B = 0;
+    this.barreiraFase7BJaApareceu = false;
     if (numero === 1) {
       this.plataformas.push(
         new Retangulo2D(0, 500, 750, 300),
@@ -118,28 +128,39 @@ class Template extends JS_CG_2D_API {
     } else if (numero === 6) {
       this.plataformas.push(
         new Retangulo2D(0, 500, 600, 300),
-        new Retangulo2D(720, 500,500,300),
+        new Retangulo2D(720, 500, 500, 300),
         new Retangulo2D(0, 0, 70, 500),
         new Retangulo2D(1130, 0, 70, 500),
         new Retangulo2D(70, 0, 1130, 300),
-        new Retangulo2D(600,500,180,300)
+        new Retangulo2D(600, 500, 180, 300),
       );
       this.porta = new Retangulo2D(1010, 420, 60, 80);
       this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
-      this.plataformaDesaparece = this.plataformas[5];
+      this.moeda = new Retangulo2D(610, 450, 30, 30);
       this.indicePlataformaDesaparece = 5;
     } else if (numero === 7) {
       this.plataformas.push(
-        new Retangulo2D(0, 500, 1200, 300),
-        new Retangulo2D(0, 0, 70, 500),
-        new Retangulo2D(1130, 0, 70, 500),
-        new Retangulo2D(70, 0, 1130, 300),
+        new Retangulo2D(0, 600, 400, 300),
+        new Retangulo2D(0, 0, 70, 600),
+        new Retangulo2D(1130, 0, 70, 600),
+        new Retangulo2D(70, 0, 1130, 200),
+        new Retangulo2D(300, 510, 100, 90),
+        new Retangulo2D(900, 300, 250, 300),
+        new Retangulo2D(500, 420, 100, 20),
+        new Retangulo2D(700, 340, 100, 20),
+        new Retangulo2D(900, 600, 300, 300),
+        new Retangulo2D(400, 600, 500, 300),
       );
-      this.porta = new Retangulo2D(1010, 420, 60, 80);
-      this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
+      this.barreiraFase7 = new Retangulo2D(490, 420, 20, 0);
+      this.barreiraFase7B = new Retangulo2D(900, 230, 20, 0);
+      this.porta = new Retangulo2D(1040, 220, 60, 80);
+      this.bordaPorta = new Retangulo2D(1040, 220, 60, 80);
+      this.plataformaDesaparece = this.plataformas[9];
+      this.indicePlataformaDesaparece = 9;
     } else if (numero === 8) {
       this.plataformas.push(
-        new Retangulo2D(0, 500, 1200, 300),
+        new Retangulo2D(0, 500, 200, 300),
+        new Retangulo2D(200,500,400,300),
         new Retangulo2D(0, 0, 70, 500),
         new Retangulo2D(1130, 0, 70, 500),
         new Retangulo2D(70, 0, 1130, 300),
@@ -172,6 +193,10 @@ class Template extends JS_CG_2D_API {
     this.jogador = new Personagem(100, 440, 40, 60, this.plataformas);
     this.jogador.setForcaPulo(-11);
     this.perso = new Sprite(100, 440, 48, 60);
+    if (this.faseAtual === 7) {
+      this.jogador.y = 540;
+      this.perso.py = 540;
+    }
     this.direcao = "d";
     this.perso.setAnimacao(this.anim_parado_d);
     this.teclas = {};
@@ -298,6 +323,77 @@ class Template extends JS_CG_2D_API {
       this.jogador.pular();
     }
     this.jogador.atualizar();
+    if (this.faseAtual === 7 && !this.barreiraFase7JaApareceu) {
+      let x = this.jogador.getX();
+      let y = this.jogador.getY();
+
+      if (!this.jogador.noChao && x + 40 > 480 && x < 620 && y < 500) {
+        this.barreiraFase7Ativa = true;
+        this.barreiraFase7JaApareceu = true;
+        this.tempoBarreiraFase7 = 1;
+
+        this.barreiraFase7.y = 340;
+        this.barreiraFase7.altura = 100;
+      }
+    }
+    if (this.faseAtual === 7 && this.barreiraFase7Ativa) {
+      this.tempoBarreiraFase7 -= dt;
+
+      if (this.tempoBarreiraFase7 <= 0) {
+        this.barreiraFase7Ativa = false;
+        this.barreiraFase7.altura = 0;
+      }
+      let jogadorX = this.jogador.getX();
+      let jogadorY = this.jogador.getY();
+
+      if (
+        jogadorX + 40 > this.barreiraFase7.x &&
+        jogadorX < this.barreiraFase7.x + this.barreiraFase7.largura &&
+        jogadorY + 60 > this.barreiraFase7.y &&
+        jogadorY < this.barreiraFase7.y + this.barreiraFase7.altura
+      ) {
+        if (jogadorX < this.barreiraFase7.x) {
+          this.jogador.x = this.barreiraFase7.x - 40;
+        } else {
+          this.jogador.x = this.barreiraFase7.x + this.barreiraFase7.largura;
+        }
+      }
+    }
+    if (this.faseAtual === 7 && !this.barreiraFase7BJaApareceu) {
+      let x = this.jogador.getX();
+      let y = this.jogador.getY();
+
+      if (!this.jogador.noChao && x + 40 > 850 && x < 950 && y < 300) {
+        this.barreiraFase7BAtiva = true;
+        this.barreiraFase7BJaApareceu = true;
+        this.tempoBarreiraFase7B = 1;
+
+        this.barreiraFase7B.altura = 100;
+      }
+    }
+    if (this.faseAtual === 7 && this.barreiraFase7BAtiva) {
+      this.tempoBarreiraFase7B -= dt;
+
+      if (this.tempoBarreiraFase7B <= 0) {
+        this.barreiraFase7BAtiva = false;
+        this.barreiraFase7B.altura = 0;
+      }
+      let jogadorX = this.jogador.getX();
+      let jogadorY = this.jogador.getY();
+
+      if (
+        jogadorX + 40 > this.barreiraFase7B.x &&
+        jogadorX < this.barreiraFase7B.x + this.barreiraFase7B.largura &&
+        jogadorY + 60 > this.barreiraFase7B.y &&
+        jogadorY < this.barreiraFase7B.y + this.barreiraFase7B.altura
+      ) {
+        if (jogadorX < this.barreiraFase7B.x) {
+          this.jogador.x = this.barreiraFase7B.x - 40;
+        } else {
+          this.jogador.x = this.barreiraFase7B.x + this.barreiraFase7B.largura;
+        }
+      }
+    }
     if (this.faseAtual === 4) {
       let x = this.jogador.getX();
       let y = this.jogador.getY();
@@ -436,6 +532,7 @@ class Template extends JS_CG_2D_API {
     }
 
     if (
+      (this.faseAtual !== 6 || this.moedaColetada) &&
       this.jogador.getX() + 10 >= this.porta.x &&
       this.jogador.getX() <= this.porta.x + this.porta.largura &&
       this.jogador.getY() + 60 >= this.porta.y &&
@@ -503,6 +600,25 @@ class Template extends JS_CG_2D_API {
     for (let p of this.plataformas) {
       this.retangulo(p.x, p.y, p.largura, p.altura, Estilo.PREENCHIDO);
     }
+    if (this.faseAtual === 7 && this.barreiraFase7Ativa) {
+      this.preenchimento("#996B07");
+      this.retangulo(this.barreiraFase7, Estilo.PREENCHIDO);
+    }
+    if (this.faseAtual === 7 && this.barreiraFase7BAtiva) {
+      this.preenchimento("#996B07");
+      this.retangulo(this.barreiraFase7B, Estilo.PREENCHIDO);
+    }
+    if (this.faseAtual === 6 && !this.moedaColetada) {
+      this.preenchimento("#FFD700");
+
+      this.circulo(
+        this.moeda.x,
+        this.moeda.y,
+        this.moeda.largura,
+        this.moeda.altura,
+        Estilo.PREENCHIDO,
+      );
+    }
     if (this.faseAtual === 4) {
       if (this.espinhosChaoAtivos) {
         this.preenchimento("#555555");
@@ -536,7 +652,11 @@ class Template extends JS_CG_2D_API {
     }
     this.contorno(10, "#996B07");
     this.retangulo(this.bordaPorta, Estilo.LINHAS);
-    this.preenchimento("#C8C8C8");
+    if (this.faseAtual === 6 && !this.moedaColetada) {
+      this.preenchimento("#888888");
+    } else {
+      this.preenchimento("#C8C8C8");
+    }
     this.retangulo(this.porta, Estilo.PREENCHIDO);
     this.desenharSprite(this.perso);
     this.preenchimento("#6D1102");
