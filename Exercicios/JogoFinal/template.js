@@ -179,15 +179,20 @@ class Template extends JS_CG_2D_API {
       this.plataformas.push(
         new Retangulo2D(0, 500, 400, 300),
         new Retangulo2D(400, 500, 100, 300),
-        new Retangulo2D(500, 500, 700, 300),
+        new Retangulo2D(500, 500, 360, 300),
+        new Retangulo2D(860,500,100,300),
+        new Retangulo2D(960,500,260,300),
         new Retangulo2D(0, 0, 70, 500),
         new Retangulo2D(1130, 0, 70, 500),
         new Retangulo2D(70, 0, 1130, 300),
+        new Retangulo2D(800,400,20,70),
       );
       this.porta = new Retangulo2D(1010, 420, 60, 80);
       this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
-      this.plataformaDesaparece = this.plataformas[1];
-      this.indicePlataformaDesaparece = 1;
+      this.plataformasDesaparecemFase9 = [
+        this.plataformas[1],
+        this.plataformas[3],
+      ];
     } else if (numero === 10) {
       this.plataformas.push(
         new Retangulo2D(0, 500, 300, 300),
