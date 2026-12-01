@@ -293,42 +293,53 @@ class Template extends JS_CG_2D_API {
       }
     } else if (this.tela === "resultado") {
       if (e.key === "Enter") {
-        if (this.derrota) {
+        if (this.vitoria) {
+          if (this.fasesConcluidas.length === 10) {
+            this.reiniciarTudo();
+          } else {
+            let proximaFase = this.faseAtual + 1;
+
+            if (proximaFase > 10) {
+              this.tela = "menu";
+            } else {
+              this.iniciarFase(proximaFase);
+            }
+          }
+        } else {
           if (this.vidas > 0) {
             this.iniciarFase(this.faseAtual);
           } else {
-            this.vidas = 3;
-            this.fasesConcluidas = [];
-            this.faseSelecionada = 1;
-            this.tempoTotal = 0;
-            this.tempoFase = 0;
-            this.iniciarFase(1);
+            this.reiniciarTudo();
           }
-        } else {
-          if (this.faseAtual < 10) {
-            this.iniciarFase(this.faseAtual + 1);
-          } else if (this.fasesConcluidas.length === 10) {
-            this.tela = "menu";
-            this.faseSelecionada = 1;
-          } else {
-            this.tela = "menu";
-            this.faseSelecionada = 1;
-          }
-        }
-      }
-      if (e.key === "Escape") {
-        if (this.derrota && this.vidas <= 0) {
-          this.vidas = 3;
-          this.fasesConcluidas = [];
-          this.faseSelecionada = 1;
-          this.tempoTotal = 0;
-          this.tempoFase = 0;
         }
 
-        this.tela = "menu";
         this.teclas = {};
       }
+
+      if (e.key === "Escape") {
+        if (this.derrota && this.vidas <= 0) {
+          this.reiniciarTudo();
+        } else if (this.vitoria && this.fasesConcluidas.length === 10) {
+          this.reiniciarTudo();
+        } else {
+          this.tela = "menu";
+          this.teclas = {};
+        }
+      }
     }
+  }
+
+  reiniciarTudo() {
+    this.vidas = 3;
+    this.fasesConcluidas = [];
+    this.faseSelecionada = 1;
+    this.faseAtual = 1;
+    this.tempoTotal = 0;
+    this.tempoFase = 0;
+    this.tela = "menu";
+    this.teclas = {};
+    this.configurarFase(1);
+    this.tela = "menu";
   }
 
   teclaLiberada(e) {
