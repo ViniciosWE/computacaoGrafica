@@ -405,19 +405,15 @@ class Template extends JS_CG_2D_API {
       let plataforma =
         this.plataformasDesaparecemFase9[this.indiceDesapareceFase9];
 
-      if (this.jogador.getX() + 40 > plataforma.x - 50) {
+      if (this.jogador.getX() + 40 > plataforma.x - 50) { // faz a plataforma sumir
         this.tempoDesapareceFase9 += dt;
-
         if (this.tempoDesapareceFase9 >= 0.5) {
           let indice = this.plataformas.indexOf(plataforma);
-
           if (indice !== -1) {
             this.plataformas.splice(indice, 1);
           }
-
           this.indiceDesapareceFase9++;
           this.tempoDesapareceFase9 = 0;
-
           EfeitosSonoros.tocarSom("sumirPlataforma");
         }
       }
@@ -430,6 +426,7 @@ class Template extends JS_CG_2D_API {
       this.obstaculoFase9Ativo = true;
     }
     if (this.faseAtual === 9 && this.obstaculoFase9Ativo) {
+       // Enquanto não estiver caindo o retângulo se movimenta para a esquerda
       if (!this.obstaculoFase9Caindo) {
         this.obstaculoFase9.x -= 250 * dt;
         if (this.obstaculoFase9.x <= 480) {
@@ -674,7 +671,7 @@ class Template extends JS_CG_2D_API {
         this.bordaPorta.x = 1010;
         this.etapaFase4 = 1;
       }
-      if (this.etapaFase4 === 1 && x > 430) {
+      if (this.etapaFase4 === 1 && x > 430) { //quando o jogador passa da posição 430, os espinhos do chão aparecem
         this.espinhosChaoAtivos = true;
         this.etapaFase4 = 2;
       }
@@ -791,16 +788,16 @@ class Template extends JS_CG_2D_API {
     }
     if (this.faseAtual === 3 && this.bolaAtiva) {
       if (!this.bolaNoChao) {
-        this.velocidadeBolaY += 900 * dt;
+        this.velocidadeBolaY += 900 * dt; // faz a bola cair pela gravidade
         this.bola.y += this.velocidadeBolaY * dt;
-        if (this.bola.x >= 700 && this.bola.y + 50 >= 500) {
+        if (this.bola.x >= 700 && this.bola.y + 50 >= 500) {//verifica se a bola chegou ao chão
           this.bola.y = 450;
           this.velocidadeBolaY = 0;
           this.bolaNoChao = true;
         }
       } else {
-        this.bola.x -= this.velocidadeBolaX * dt;
-        if (this.bola.x + 50 <= 700) {
+        this.bola.x -= this.velocidadeBolaX * dt; //bola começa a rolar para a esquerda
+        if (this.bola.x + 50 <= 700) { // cai no buraco
           this.bolaNoChao = false;
           this.velocidadeBolaY = 0;
         }
@@ -899,7 +896,7 @@ class Template extends JS_CG_2D_API {
         this.triangulo(x, 500, x + 10, 480, x + 20, 500, Estilo.PREENCHIDO);
       }
     }
-    if (this.faseAtual === 9 && this.obstaculoFase9Ativo) {
+    if (this.faseAtual === 9 && this.obstaculoFase9Ativo) { 
       this.preenchimento("#996b07");
       this.retangulo(this.obstaculoFase9, Estilo.PREENCHIDO);
     }
