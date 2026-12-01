@@ -24,6 +24,9 @@ class Template extends JS_CG_2D_API {
     EfeitosSonoros.volumeSom("morreu", 0.5);
     EfeitosSonoros.volumeSom("Ganhou", 0.5);
     this.configurarFase(1);
+    this.tempoInicio = 0;
+    this.tempoFase = 0;
+    this.tempoTotal = 0;
   }
 
   configurarFase(numero) {
@@ -69,6 +72,7 @@ class Template extends JS_CG_2D_API {
     this.obstaculoFase9Ativo = false;
     this.obstaculoFase9Caindo = false;
     this.velocidadeObstaculoFase9Y = 0;
+    this.espinhosFase6Ativos = false;
     if (numero === 1) {
       this.plataformas.push(
         new Retangulo2D(0, 500, 750, 300),
@@ -144,10 +148,16 @@ class Template extends JS_CG_2D_API {
         new Retangulo2D(70, 0, 1130, 300),
         new Retangulo2D(600, 500, 180, 300),
       );
+
       this.porta = new Retangulo2D(1010, 420, 60, 80);
       this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
+
       this.moeda = new Retangulo2D(610, 450, 30, 30);
+
+      this.plataformaDesaparece = this.plataformas[5];
       this.indicePlataformaDesaparece = 5;
+
+      this.espinhosFase6Ativos = false;
     } else if (numero === 7) {
       this.plataformas.push(
         new Retangulo2D(0, 600, 400, 300),
@@ -290,11 +300,16 @@ class Template extends JS_CG_2D_API {
             this.vidas = 3;
             this.fasesConcluidas = [];
             this.faseSelecionada = 1;
+            this.tempoTotal = 0;
+            this.tempoFase = 0;
             this.iniciarFase(1);
           }
         } else {
           if (this.faseAtual < 10) {
             this.iniciarFase(this.faseAtual + 1);
+          } else if (this.fasesConcluidas.length === 10) {
+            this.tela = "menu";
+            this.faseSelecionada = 1;
           } else {
             this.tela = "menu";
             this.faseSelecionada = 1;
@@ -306,6 +321,8 @@ class Template extends JS_CG_2D_API {
           this.vidas = 3;
           this.fasesConcluidas = [];
           this.faseSelecionada = 1;
+          this.tempoTotal = 0;
+          this.tempoFase = 0;
         }
 
         this.tela = "menu";
@@ -321,6 +338,8 @@ class Template extends JS_CG_2D_API {
     if (this.tela !== "jogo") {
       return;
     }
+    this.tempoTotal += dt;
+    this.tempoFase = this.tempoTotal;
     const passo = this.velocidadeHorizontal * dt;
 
     let esquerda = this.teclas["ArrowLeft"];
@@ -361,6 +380,16 @@ class Template extends JS_CG_2D_API {
       this.jogador.pular();
     }
     this.jogador.atualizar();
+    if (this.faseAtual === 6 && !this.moedaColetada) {
+      if (
+        this.jogador.getX() + 40 > this.moeda.x &&
+        this.jogador.getX() < this.moeda.x + this.moeda.largura &&
+        this.jogador.getY() + 60 > this.moeda.y &&
+        this.jogador.getY() < this.moeda.y + this.moeda.altura
+      ) {
+        this.moedaColetada = true;
+      }
+    }
     if (this.faseAtual === 9 && this.indiceDesapareceFase9 < 2) {
       let plataforma =
         this.plataformasDesaparecemFase9[this.indiceDesapareceFase9];
@@ -382,7 +411,6 @@ class Template extends JS_CG_2D_API {
         }
       }
     }
-    // Ativa o obstáculo quando o jogador se aproxima
     if (
       this.faseAtual === 9 &&
       !this.obstaculoFase9Ativo &&
@@ -390,13 +418,9 @@ class Template extends JS_CG_2D_API {
     ) {
       this.obstaculoFase9Ativo = true;
     }
-
-    // Obstáculo vindo em direção ao jogador
     if (this.faseAtual === 9 && this.obstaculoFase9Ativo) {
       if (!this.obstaculoFase9Caindo) {
         this.obstaculoFase9.x -= 250 * dt;
-
-        // Ao chegar ao buraco, começa a cair
         if (this.obstaculoFase9.x <= 480) {
           this.obstaculoFase9.x = 480;
           this.obstaculoFase9Caindo = true;
@@ -406,8 +430,6 @@ class Template extends JS_CG_2D_API {
         this.velocidadeObstaculoFase9Y += 1200 * dt;
         this.obstaculoFase9.y += this.velocidadeObstaculoFase9Y * dt;
       }
-
-      // Colisão com o jogador
       if (
         this.jogador.getX() + 40 > this.obstaculoFase9.x &&
         this.jogador.getX() < this.obstaculoFase9.x + 20 &&
@@ -420,8 +442,6 @@ class Template extends JS_CG_2D_API {
         this.tela = "resultado";
         return;
       }
-
-      // Desativa quando sair da tela
       if (this.obstaculoFase9.y > 800) {
         this.obstaculoFase9Ativo = false;
       }
@@ -740,6 +760,24 @@ class Template extends JS_CG_2D_API {
         }
       }
     }
+    if (this.faseAtual === 6 && !this.espinhosFase6Ativos) {
+      if (this.jogador.getX() > 850) {
+        this.espinhosFase6Ativos = true;
+      }
+    }
+    if (
+      this.faseAtual === 6 &&
+      this.espinhosFase6Ativos &&
+      this.jogador.getX() + 40 > 900 &&
+      this.jogador.getX() < 960 &&
+      this.jogador.getY() + 60 > 480
+    ) {
+      this.derrota = true;
+      this.vidas--;
+      EfeitosSonoros.tocarSom("morreu");
+      this.tela = "resultado";
+      return;
+    }
     if (this.faseAtual === 3 && this.bolaAtiva) {
       if (!this.bolaNoChao) {
         this.velocidadeBolaY += 900 * dt;
@@ -782,7 +820,9 @@ class Template extends JS_CG_2D_API {
       this.vitoria = true;
       EfeitosSonoros.tocarSom("Ganhou");
       this.tela = "resultado";
-      this.fasesConcluidas.push(this.faseAtual);
+      if (!this.fasesConcluidas.includes(this.faseAtual)) {
+        this.fasesConcluidas.push(this.faseAtual);
+      }
     }
 
     if (this.jogador.getY() > 800) {
@@ -840,6 +880,13 @@ class Template extends JS_CG_2D_API {
     this.preenchimento("#996B07");
     for (let p of this.plataformas) {
       this.retangulo(p.x, p.y, p.largura, p.altura, Estilo.PREENCHIDO);
+    }
+    if (this.faseAtual === 6 && this.espinhosFase6Ativos) {
+      this.preenchimento("#555555");
+
+      for (let x = 900; x < 960; x += 20) {
+        this.triangulo(x, 500, x + 10, 480, x + 20, 500, Estilo.PREENCHIDO);
+      }
     }
     if (this.faseAtual === 9 && this.obstaculoFase9Ativo) {
       this.preenchimento("#996b07");
@@ -934,6 +981,13 @@ class Template extends JS_CG_2D_API {
     this.retangulo(this.porta, Estilo.PREENCHIDO);
     this.desenharSprite(this.perso);
     this.preenchimento("#6D1102");
+    this.texto(
+      "TEMPO: " + this.tempoFase.toFixed(1) + "s",
+      200,
+      75,
+      20,
+      "bold",
+    );
     this.texto("FASE " + this.faseAtual, 50, 40, 25, "bold");
     this.texto("VIDAS: " + this.vidas, 200, 40, 20, "bold");
     this.texto(
@@ -949,8 +1003,22 @@ class Template extends JS_CG_2D_API {
     this.preenchimento("#FFFFFF");
     if (this.vitoria) {
       this.texto("FASE CONCLUIDA!", 430, 300, 40, "bold");
-      if (this.faseAtual < 10) {
-        this.texto("Pressione ENTER para proxima fase", 450, 380, 22, "normal");
+      if (this.fasesConcluidas.length < 10) {
+        this.texto("FASE CONCLUIDA!", 430, 300, 40, "bold");
+        this.texto(
+          "Fases restantes: " + (10 - this.fasesConcluidas.length),
+          530,
+          350,
+          22,
+          "normal",
+        );
+        this.texto(
+          "Pressione ENTER para voltar ao menu",
+          440,
+          420,
+          22,
+          "normal",
+        );
       } else {
         this.texto(
           "PARABENS! VOCE CONCLUIU TODAS AS FASES!",
@@ -959,12 +1027,16 @@ class Template extends JS_CG_2D_API {
           25,
           "bold",
         );
+
+        let minutos = Math.floor(this.tempoTotal / 60);
+        let segundos = Math.floor(this.tempoTotal % 60);
+
         this.texto(
-          "Pressione ENTER para voltar ao menu",
+          "TEMPO TOTAL: " + minutos + " min " + segundos + " seg",
           450,
-          440,
-          20,
-          "normal",
+          430,
+          25,
+          "bold",
         );
       }
       this.texto("Pressione ESC para voltar ao menu", 470, 460, 20, "normal");
