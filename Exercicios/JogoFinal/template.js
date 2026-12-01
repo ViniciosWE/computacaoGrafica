@@ -63,6 +63,12 @@ class Template extends JS_CG_2D_API {
     this.plataformaFase8Ativada = false;
     this.tempoPlataformaFase8 = 0;
     this.espinhosFase8Ativos = false;
+    this.indiceDesapareceFase9 = 0;
+    this.tempoDesapareceFase9 = 0;
+    this.obstaculoFase9 = null;
+    this.obstaculoFase9Ativo = false;
+    this.obstaculoFase9Caindo = false;
+    this.velocidadeObstaculoFase9Y = 0;
     if (numero === 1) {
       this.plataformas.push(
         new Retangulo2D(0, 500, 750, 300),
@@ -180,15 +186,15 @@ class Template extends JS_CG_2D_API {
         new Retangulo2D(0, 500, 400, 300),
         new Retangulo2D(400, 500, 100, 300),
         new Retangulo2D(500, 500, 360, 300),
-        new Retangulo2D(860,500,100,300),
-        new Retangulo2D(960,500,260,300),
+        new Retangulo2D(860, 500, 100, 300),
+        new Retangulo2D(960, 500, 260, 300),
         new Retangulo2D(0, 0, 70, 500),
         new Retangulo2D(1130, 0, 70, 500),
         new Retangulo2D(70, 0, 1130, 300),
-        new Retangulo2D(800,400,20,70),
       );
       this.porta = new Retangulo2D(1010, 420, 60, 80);
       this.bordaPorta = new Retangulo2D(1010, 420, 60, 80);
+      this.obstaculoFase9 = new Retangulo2D(800, 400, 20, 70);
       this.plataformasDesaparecemFase9 = [
         this.plataformas[1],
         this.plataformas[3],
@@ -355,6 +361,71 @@ class Template extends JS_CG_2D_API {
       this.jogador.pular();
     }
     this.jogador.atualizar();
+    if (this.faseAtual === 9 && this.indiceDesapareceFase9 < 2) {
+      let plataforma =
+        this.plataformasDesaparecemFase9[this.indiceDesapareceFase9];
+
+      if (this.jogador.getX() + 40 > plataforma.x - 50) {
+        this.tempoDesapareceFase9 += dt;
+
+        if (this.tempoDesapareceFase9 >= 0.5) {
+          let indice = this.plataformas.indexOf(plataforma);
+
+          if (indice !== -1) {
+            this.plataformas.splice(indice, 1);
+          }
+
+          this.indiceDesapareceFase9++;
+          this.tempoDesapareceFase9 = 0;
+
+          EfeitosSonoros.tocarSom("sumirPlataforma");
+        }
+      }
+    }
+    // Ativa o obstáculo quando o jogador se aproxima
+    if (
+      this.faseAtual === 9 &&
+      !this.obstaculoFase9Ativo &&
+      this.jogador.getX() > 650
+    ) {
+      this.obstaculoFase9Ativo = true;
+    }
+
+    // Obstáculo vindo em direção ao jogador
+    if (this.faseAtual === 9 && this.obstaculoFase9Ativo) {
+      if (!this.obstaculoFase9Caindo) {
+        this.obstaculoFase9.x -= 250 * dt;
+
+        // Ao chegar ao buraco, começa a cair
+        if (this.obstaculoFase9.x <= 480) {
+          this.obstaculoFase9.x = 480;
+          this.obstaculoFase9Caindo = true;
+          this.velocidadeObstaculoFase9Y = 0;
+        }
+      } else {
+        this.velocidadeObstaculoFase9Y += 1200 * dt;
+        this.obstaculoFase9.y += this.velocidadeObstaculoFase9Y * dt;
+      }
+
+      // Colisão com o jogador
+      if (
+        this.jogador.getX() + 40 > this.obstaculoFase9.x &&
+        this.jogador.getX() < this.obstaculoFase9.x + 20 &&
+        this.jogador.getY() + 60 > this.obstaculoFase9.y &&
+        this.jogador.getY() < this.obstaculoFase9.y + 70
+      ) {
+        this.derrota = true;
+        this.vidas--;
+        EfeitosSonoros.tocarSom("morreu");
+        this.tela = "resultado";
+        return;
+      }
+
+      // Desativa quando sair da tela
+      if (this.obstaculoFase9.y > 800) {
+        this.obstaculoFase9Ativo = false;
+      }
+    }
     if (this.faseAtual === 10 && this.indiceDesapareceFase10 < 2) {
       let plataforma =
         this.plataformasDesaparecemFase10[this.indiceDesapareceFase10];
@@ -770,6 +841,10 @@ class Template extends JS_CG_2D_API {
     for (let p of this.plataformas) {
       this.retangulo(p.x, p.y, p.largura, p.altura, Estilo.PREENCHIDO);
     }
+    if (this.faseAtual === 9 && this.obstaculoFase9Ativo) {
+      this.preenchimento("#996b07");
+      this.retangulo(this.obstaculoFase9, Estilo.PREENCHIDO);
+    }
     if (this.faseAtual === 10 && this.espinhoFase10Ativo) {
       this.preenchimento("#555555");
 
@@ -800,7 +875,7 @@ class Template extends JS_CG_2D_API {
       this.retangulo(this.barreiraFase7, Estilo.PREENCHIDO);
     }
     if (this.faseAtual === 7 && this.barreiraFase7BAtiva) {
-      this.preenchimento("#996B07");
+      this.preenchimento("#996b07");
       this.retangulo(this.barreiraFase7B, Estilo.PREENCHIDO);
     }
     if (this.faseAtual === 6 && !this.moedaColetada) {
