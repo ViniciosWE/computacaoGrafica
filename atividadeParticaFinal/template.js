@@ -426,10 +426,9 @@ class Template extends JS_CG_2D_API {
       this.obstaculoFase9Ativo = true;
     }
     if (this.faseAtual === 9 && this.obstaculoFase9Ativo) {
-       // Enquanto não estiver caindo o retângulo se movimenta para a esquerda
-      if (!this.obstaculoFase9Caindo) {
+      if (!this.obstaculoFase9Caindo) {//enquanto não estiver caindo o retângulo se movimenta para a esquerda
         this.obstaculoFase9.x -= 250 * dt;
-        if (this.obstaculoFase9.x <= 480) {
+        if (this.obstaculoFase9.x <= 480) { //ao chegar na posição 480, para de andar e começa a cair
           this.obstaculoFase9.x = 480;
           this.obstaculoFase9Caindo = true;
           this.velocidadeObstaculoFase9Y = 0;
